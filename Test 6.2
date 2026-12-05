@@ -1,5 +1,5 @@
--- Sam's Music V6.1 - Christmas Version (Fixed by XSam-BuilderX)
--- Created by SamBlox | Fixed & Updated by XSam-BuilderX
+-- Sam's Music V6.1 - Christmas Boombox Version
+-- Created by SamBlox | Fixed & Converted to Boombox by XSam-BuilderX
 
 local CoreGui = game:GetService("CoreGui")
 local UserInputService = game:GetService("UserInputService")
@@ -60,11 +60,11 @@ task.spawn(function()
     pcall(function()
         if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
             local channel = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
-            if channel then channel:SendAsync("🎅 Sam's Music V6.1 Christmas Version Loaded (Fixed by XSam-BuilderX) 🎄") end
+            if channel then channel:SendAsync("🎅 Sam's Music V6.1 Boombox Version Loaded (by XSam-BuilderX) 🎄") end
         else
             local sayEvent = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
             if sayEvent and sayEvent:FindFirstChild("SayMessageRequest") then
-                sayEvent.SayMessageRequest:FireServer("🎅 Sam's Music V6.1 Christmas Version Loaded (Fixed by XSam-BuilderX) 🎄", "All")
+                sayEvent.SayMessageRequest:FireServer("🎅 Sam's Music V6.1 Boombox Version Loaded (by XSam-BuilderX) 🎄", "All")
             end
         end
     end)
@@ -243,7 +243,7 @@ Instance.new("UICorner", Badge).CornerRadius = UDim.new(1, 0)
 local BadgeText = Instance.new("TextLabel")
 BadgeText.Size = UDim2.new(1, 0, 1, 0)
 BadgeText.BackgroundTransparency = 1
-BadgeText.Text = "❄ Christmas Version ❄"
+BadgeText.Text = "❄ Boombox Version ❄"
 BadgeText.TextColor3 = Color3.new(1,1,1)
 BadgeText.Font = Enum.Font.GothamBold
 BadgeText.TextSize = 11
@@ -254,7 +254,7 @@ local ByLabel = Instance.new("TextLabel")
 ByLabel.Size = UDim2.new(0.4, 0, 0, 14)
 ByLabel.Position = UDim2.new(0.55, 0, 0, 30)
 ByLabel.BackgroundTransparency = 1
-ByLabel.Text = "👑 by SamBlox | Fixed by XSam-BuilderX"
+ByLabel.Text = "👑 by SamBlox | XSam-BuilderX"
 ByLabel.TextColor3 = Color3.fromRGB(255, 215, 80)
 ByLabel.Font = Enum.Font.Gotham
 ByLabel.TextSize = 11
@@ -389,7 +389,7 @@ local function createTab(name, icon, isFirst)
     return Page
 end
 
-local VehiclePage = createTab("Vehicle", "🚗", true)
+local BoomboxPage = createTab("Boombox", "📻", true)
 local HitsPage    = createTab("HITS", "🎵", false)
 local SoundsPage  = createTab("SOUNDS", "🔊", false)
 local SavedPage   = createTab("SAVED", "📁", false)
@@ -414,7 +414,7 @@ BannerStroke.Parent = Banner
 local BannerText = Instance.new("TextLabel")
 BannerText.Size = UDim2.new(1, 0, 1, 0)
 BannerText.BackgroundTransparency = 1
-BannerText.Text = "🎁  Merry Christmas!  Enjoy the Music!  🎄"
+BannerText.Text = "🎁  Merry Christmas!  Boombox Only  🎄"
 BannerText.TextColor3 = Color3.fromRGB(255, 230, 180)
 BannerText.Font = Enum.Font.GothamBold
 BannerText.TextSize = 13
@@ -429,7 +429,7 @@ local function ApplyTheme()
     MinIcon.BackgroundColor3 = Theme.Accent
 end
 
--- ==================== BACKEND FIXED BY XSam-BuilderX ====================
+-- ==================== BACKEND - BOOMBOX ONLY ====================
 local RE = ReplicatedStorage:FindFirstChild("RE") or ReplicatedStorage:WaitForChild("RE", 8)
 
 local function findRemote(partialName)
@@ -450,11 +450,7 @@ local function findRemote(partialName)
     return nil
 end
 
-local VehicleRemote = findRemote("NoMoto") or findRemote("Vehicle") or RE:FindFirstChild("1NoMoto1rVehicle1s")
-local ClearRemote  = findRemote("Clea") or findRemote("Clear") or RE:FindFirstChild("1Clea1rTool1s")
-
-local RGBEnabled = false
-local SelectedVehicle = "SegwaySmall"
+local MusicToolRemote = findRemote("MusicTool") or findRemote("PlayerMusic") or findRemote("Music") or RE:FindFirstChild("1Player1s1Music1Tool")
 
 local SavedPlaylist = {}
 local MaxSavedSongs = 30
@@ -478,72 +474,80 @@ end
 
 LoadSavedPlaylist()
 
-local function SmartPlayMusic(id, vehicleType, useRGB)
-    if not VehicleRemote then 
-        warn("[XSam-BuilderX] VehicleRemote nicht gefunden!")
-        return 
+local function hasBoombox()
+    local char = LocalPlayer.Character
+    if not char then return false end
+    for _, tool in pairs(char:GetChildren()) do
+        if tool:IsA("Tool") and (string.find(string.lower(tool.Name), "boombox") or string.find(string.lower(tool.Name), "music") or string.find(string.lower(tool.Name), "radio")) then
+            return true
+        end
     end
-    
+    return false
+end
+
+local function SmartPlayMusic(id)
+    if not hasBoombox() then
+        warn("[XSam-BuilderX] Bitte zuerst die Boombox in die Hand nehmen!")
+        return
+    end
+
+    local musicId = tostring(id)
+    local assetId = "rbxassetid://" .. musicId
+
     task.spawn(function()
-        RGBEnabled = false
-        
+        -- Mehrere aktuelle Boombox / Music Tool Versuche
         pcall(function()
-            VehicleRemote:FireServer("Delete NoMotorVehicle")
+            if MusicToolRemote then
+                MusicToolRemote:FireServer(assetId)
+                MusicToolRemote:FireServer(musicId)
+                MusicToolRemote:FireServer("Play", musicId)
+            end
         end)
-        task.wait(0.25)
-        
-        if ClearRemote then
-            pcall(function() ClearRemote:FireServer("ClearAllTools") end)
-        end
-        task.wait(0.25)
-        
+
         pcall(function()
-            VehicleRemote:FireServer(vehicleType)
+            local re = RE
+            if re then
+                re:FireServer("1Player1s1Music1Tool", assetId)
+                re:FireServer("1Player1s1Music1Tool", musicId)
+                re:FireServer("PlayerMusic", assetId)
+                re:FireServer("PlayerMusic", musicId)
+                re:FireServer("VehicleMedia", musicId)
+                re:FireServer("PlaySound", musicId)
+            end
         end)
-        task.wait(1.15)
-        
-        if useRGB then
-            RGBEnabled = true
-            task.spawn(function()
-                while RGBEnabled and task.wait(0.12) do
-                    local c = Color3.fromHSV(tick() % 5 / 5, 1, 1)
-                    local car = RE:FindFirstChild("1Player1sCa1r") or findRemote("Player")
-                    if car then 
-                        pcall(function() car:FireServer("NoMotorColor", c) end)
-                    end
-                end
-            end)
-        end
-        
-        local musicId = tostring(id)
-        pcall(function() VehicleRemote:FireServer("PickingScooterMusicText", musicId) end)
-        task.wait(0.08)
-        pcall(function() VehicleRemote:FireServer("PickingScooterMusicText", tonumber(id) or musicId) end)
-        task.wait(0.08)
-        pcall(function() VehicleRemote:FireServer("PickingMusicText", musicId) end)
-        pcall(function() VehicleRemote:FireServer("SetMusic", musicId) end)
-        pcall(function() VehicleRemote:FireServer("PickingScooterMusicText", musicId) end)
     end)
 end
 
 local function StopMusic()
-    RGBEnabled = false
-    if VehicleRemote then 
-        pcall(function() VehicleRemote:FireServer("Delete NoMotorVehicle") end)
-    end
-    if ClearRemote then 
-        task.spawn(function() 
-            task.wait(0.1) 
-            pcall(function() ClearRemote:FireServer("ClearAllTools") end) 
-        end) 
-    end
+    pcall(function()
+        if MusicToolRemote then
+            MusicToolRemote:FireServer("rbxassetid://0")
+            MusicToolRemote:FireServer("0")
+        end
+        if RE then
+            RE:FireServer("1Player1s1Music1Tool", "rbxassetid://0")
+            RE:FireServer("PlayerMusic", "rbxassetid://0")
+        end
+    end)
 end
 
--- Vehicle Tab
-local function buildVehicleUI(page)
+-- Boombox Tab
+local function buildBoomboxUI(page)
+    local warning = Instance.new("TextLabel")
+    warning.Size = UDim2.new(1, 0, 0, 40)
+    warning.Position = UDim2.new(0, 0, 0, 4)
+    warning.BackgroundTransparency = 1
+    warning.Text = "⚠️  Zuerst Boombox in die Hand nehmen!\nDann ID eingeben und Play drücken"
+    warning.TextColor3 = Color3.fromRGB(255, 180, 80)
+    warning.Font = Enum.Font.GothamBold
+    warning.TextSize = 12
+    warning.TextWrapped = true
+    warning.ZIndex = 4
+    warning.Parent = page
+
     local IDBox = Instance.new("TextBox")
-    IDBox.Size = UDim2.new(1, 0, 0, 30)
-    IDBox.Position = UDim2.new(0, 0, 0, 6)
+    IDBox.Size = UDim2.new(1, 0, 0, 32)
+    IDBox.Position = UDim2.new(0, 0, 0, 50)
     IDBox.BackgroundColor3 = Color3.fromRGB(22, 28, 40)
     IDBox.PlaceholderText = "🎵  Enter Audio ID..."
     IDBox.Text = ""
@@ -560,59 +564,9 @@ local function buildVehicleUI(page)
     idStroke.Transparency = 0.5
     idStroke.Parent = IDBox
 
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, 0, 0, 20)
-    lbl.Position = UDim2.new(0, 0, 0, 42)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = "🚗  Select Vehicle:"
-    lbl.TextColor3 = Theme.TextDark
-    lbl.Font = Enum.Font.Gotham
-    lbl.TextSize = 12
-    lbl.ZIndex = 4
-    lbl.Parent = page
-
-    local skate = Instance.new("TextButton")
-    skate.Size = UDim2.new(0.48, 0, 0, 28)
-    skate.Position = UDim2.new(0, 0, 0, 66)
-    skate.BackgroundColor3 = Color3.fromRGB(0, 190, 90)
-    skate.Text = "🛹  Skateboard"
-    skate.TextColor3 = Color3.new(1,1,1)
-    skate.Font = Enum.Font.GothamBold
-    skate.TextSize = 12
-    skate.ZIndex = 4
-    skate.Parent = page
-    Instance.new("UICorner", skate).CornerRadius = UDim.new(0, 8)
-
-    local hover = Instance.new("TextButton")
-    hover.Size = UDim2.new(0.48, 0, 0, 28)
-    hover.Position = UDim2.new(0.52, 0, 0, 66)
-    hover.BackgroundColor3 = Theme.Button
-    hover.Text = "🛸  Hoverboard"
-    hover.TextColor3 = Theme.Text
-    hover.Font = Enum.Font.GothamBold
-    hover.TextSize = 12
-    hover.ZIndex = 4
-    hover.Parent = page
-    Instance.new("UICorner", hover).CornerRadius = UDim.new(0, 8)
-
-    skate.MouseButton1Click:Connect(function()
-        SelectedVehicle = "SkateBoard"
-        skate.BackgroundColor3 = Color3.fromRGB(0, 190, 90)
-        hover.BackgroundColor3 = Theme.Button
-        hover.TextColor3 = Theme.Text
-        skate.TextColor3 = Color3.new(1,1,1)
-    end)
-    hover.MouseButton1Click:Connect(function()
-        SelectedVehicle = "SegwaySmall"
-        hover.BackgroundColor3 = Color3.fromRGB(0, 190, 90)
-        skate.BackgroundColor3 = Theme.Button
-        skate.TextColor3 = Theme.Text
-        hover.TextColor3 = Color3.new(1,1,1)
-    end)
-
     local scroll = Instance.new("ScrollingFrame")
-    scroll.Size = UDim2.new(1, 0, 1, -105)
-    scroll.Position = UDim2.new(0, 0, 0, 104)
+    scroll.Size = UDim2.new(1, 0, 1, -95)
+    scroll.Position = UDim2.new(0, 0, 0, 90)
     scroll.BackgroundTransparency = 1
     scroll.ScrollBarThickness = 4
     scroll.ScrollBarImageColor3 = Color3.fromRGB(0, 200, 120)
@@ -620,9 +574,9 @@ local function buildVehicleUI(page)
     scroll.Parent = page
     Instance.new("UIListLayout", scroll).Padding = UDim.new(0, 7)
 
-    local function makeBtn(text, color, rgb)
+    local function makeBtn(text, color, callback)
         local b = Instance.new("TextButton")
-        b.Size = UDim2.new(1, -4, 0, 32)
+        b.Size = UDim2.new(1, -4, 0, 34)
         b.BackgroundColor3 = color
         b.Text = text
         b.TextColor3 = Color3.new(1,1,1)
@@ -632,31 +586,21 @@ local function buildVehicleUI(page)
         b.Parent = scroll
         Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
         clickAnim(b)
-        b.MouseButton1Click:Connect(function()
-            SmartPlayMusic(IDBox.Text, SelectedVehicle, rgb)
-        end)
+        b.MouseButton1Click:Connect(callback)
     end
 
-    makeBtn("▶  Play Music", Color3.fromRGB(0, 170, 90), false)
-    makeBtn("★  Play with RGB", Color3.fromRGB(140, 50, 255), true)
+    makeBtn("▶  Play on Boombox", Color3.fromRGB(0, 170, 90), function()
+        SmartPlayMusic(IDBox.Text)
+    end)
 
-    local stop = Instance.new("TextButton")
-    stop.Size = UDim2.new(1, -4, 0, 32)
-    stop.BackgroundColor3 = Color3.fromRGB(200, 40, 50)
-    stop.Text = "■  Stop Music"
-    stop.TextColor3 = Color3.new(1,1,1)
-    stop.Font = Enum.Font.GothamBold
-    stop.TextSize = 13
-    stop.ZIndex = 4
-    stop.Parent = scroll
-    Instance.new("UICorner", stop).CornerRadius = UDim.new(0, 8)
-    clickAnim(stop)
-    stop.MouseButton1Click:Connect(StopMusic)
+    makeBtn("■  Stop Music", Color3.fromRGB(200, 40, 50), function()
+        StopMusic()
+    end)
 
-    scroll.CanvasSize = UDim2.new(0, 0, 0, 120)
+    scroll.CanvasSize = UDim2.new(0, 0, 0, 90)
 end
 
-buildVehicleUI(VehiclePage)
+buildBoomboxUI(BoomboxPage)
 
 -- ===================== HITS =====================
 local HitsSongs = {
@@ -766,7 +710,7 @@ local function buildMusicTab(page, songList)
         Instance.new("UICorner", play).CornerRadius = UDim.new(0, 6)
         clickAnim(play)
         play.MouseButton1Click:Connect(function()
-            SmartPlayMusic(tostring(song[2]), SelectedVehicle, false)
+            SmartPlayMusic(tostring(song[2]))
         end)
 
         local save = Instance.new("TextButton")
@@ -869,7 +813,7 @@ function buildSavedUI(page)
         Instance.new("UICorner", play).CornerRadius = UDim.new(0, 6)
         clickAnim(play)
         play.MouseButton1Click:Connect(function()
-            SmartPlayMusic(song.id, SelectedVehicle, false)
+            SmartPlayMusic(song.id)
         end)
 
         local deleteBtn = Instance.new("TextButton")
@@ -906,7 +850,7 @@ local function buildUpdateUI(page)
     title.Size = UDim2.new(1, 0, 0, 28)
     title.Position = UDim2.new(0, 6, 0, 6)
     title.BackgroundTransparency = 1
-    title.Text = "🎄  V6.1 Christmas Update + Fix"
+    title.Text = "🎄  Boombox Version"
     title.TextColor3 = Theme.Accent
     title.Font = Enum.Font.GothamBlack
     title.TextSize = 15
@@ -917,7 +861,7 @@ local function buildUpdateUI(page)
     text.Size = UDim2.new(1, -12, 0, 110)
     text.Position = UDim2.new(0, 6, 0, 40)
     text.BackgroundTransparency = 1
-    text.Text = "• Christmas Version Design\n• Schnee-Partikel & Deko\n• Merry Christmas Banner\n• Neue Farben & Glow\n• SOUNDS Tab + Dark/Light Mode\n• FIXED by XSam-BuilderX (Remote + Music Calls)"
+    text.Text = "• Komplett ohne Fahrzeuge\n• Nur noch Boombox\n• Mehrere aktuelle Remotes\n• Christmas Design bleibt\n• Fixed by XSam-BuilderX"
     text.TextColor3 = Theme.Text
     text.Font = Enum.Font.Gotham
     text.TextSize = 13
@@ -967,12 +911,11 @@ local function buildCreditsUI(page)
     l1.Size = UDim2.new(1, -16, 0, 24)
     l1.Position = UDim2.new(0, 8, 0, 48)
     l1.BackgroundTransparency = 1
-    l1.Text = "🎅  SamBlox (Iostein_cool) – Hub & Script"
+    l1.Text = "🎅  SamBlox – Original Hub"
     l1.TextColor3 = Theme.Text
     l1.Font = Enum.Font.Gotham
     l1.TextSize = 13
     l1.TextXAlignment = Enum.TextXAlignment.Left
-    l1.TextWrapped = true
     l1.ZIndex = 4
     l1.Parent = page
 
@@ -980,12 +923,11 @@ local function buildCreditsUI(page)
     l2.Size = UDim2.new(1, -16, 0, 24)
     l2.Position = UDim2.new(0, 8, 0, 78)
     l2.BackgroundTransparency = 1
-    l2.Text = "🎄  Rosti (Rostam7486) – Best Friend"
-    l2.TextColor3 = Theme.Text
-    l2.Font = Enum.Font.Gotham
+    l2.Text = "❄  Converted to Boombox by XSam-BuilderX"
+    l2.TextColor3 = Color3.fromRGB(0, 255, 130)
+    l2.Font = Enum.Font.GothamBold
     l2.TextSize = 13
     l2.TextXAlignment = Enum.TextXAlignment.Left
-    l2.TextWrapped = true
     l2.ZIndex = 4
     l2.Parent = page
 
@@ -993,27 +935,15 @@ local function buildCreditsUI(page)
     l3.Size = UDim2.new(1, -16, 0, 24)
     l3.Position = UDim2.new(0, 8, 0, 110)
     l3.BackgroundTransparency = 1
-    l3.Text = "❄  Fixed & Updated by XSam-BuilderX"
-    l3.TextColor3 = Color3.fromRGB(0, 255, 130)
+    l3.Text = "❄  Merry Christmas!"
+    l3.TextColor3 = Color3.fromRGB(255, 180, 100)
     l3.Font = Enum.Font.GothamBold
     l3.TextSize = 13
     l3.TextXAlignment = Enum.TextXAlignment.Left
     l3.ZIndex = 4
     l3.Parent = page
-
-    local l4 = Instance.new("TextLabel")
-    l4.Size = UDim2.new(1, -16, 0, 24)
-    l4.Position = UDim2.new(0, 8, 0, 140)
-    l4.BackgroundTransparency = 1
-    l4.Text = "❄  Merry Christmas everyone!"
-    l4.TextColor3 = Color3.fromRGB(255, 180, 100)
-    l4.Font = Enum.Font.GothamBold
-    l4.TextSize = 13
-    l4.TextXAlignment = Enum.TextXAlignment.Left
-    l4.ZIndex = 4
-    l4.Parent = page
 end
 
 buildCreditsUI(CreditsPage)
 
-print("✅ Sam's Music V6.1 Christmas Version loaded (Fixed by XSam-BuilderX)")
+print("✅ Sam's Music V6.1 Boombox Version loaded (by XSam-BuilderX)")
