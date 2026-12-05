@@ -1,5 +1,5 @@
--- Sam's Music V6.2 - Christmas Update (Pure Optical Redesign)
--- Alle Funktionen, Layout, Buttons, Positionen und Größen bleiben 100% identisch zu V6.1
+-- Sam's Music V6.1 - Christmas Version (Fixed by XSam-BuilderX)
+-- Created by SamBlox | Fixed & Updated by XSam-BuilderX
 
 local CoreGui = game:GetService("CoreGui")
 local UserInputService = game:GetService("UserInputService")
@@ -9,7 +9,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local HttpService = game:GetService("HttpService")
-local RunService = game:GetService("RunService")
 
 if CoreGui:FindFirstChild("SamMusicV6") then
     CoreGui:FindFirstChild("SamMusicV6"):Destroy()
@@ -18,19 +17,18 @@ end
 -- ===================== CHRISTMAS THEME =====================
 local Themes = {
     Dark = {
-        Bg          = Color3.fromRGB(10, 12, 20),
-        Secondary   = Color3.fromRGB(16, 20, 30),
-        Content     = Color3.fromRGB(14, 18, 26),
-        Button      = Color3.fromRGB(26, 32, 46),
-        ButtonHover = Color3.fromRGB(38, 48, 66),
+        Bg          = Color3.fromRGB(12, 14, 22),
+        Secondary   = Color3.fromRGB(18, 22, 32),
+        Content     = Color3.fromRGB(16, 20, 28),
+        Button      = Color3.fromRGB(28, 34, 48),
+        ButtonHover = Color3.fromRGB(40, 50, 68),
         Accent      = Color3.fromRGB(0, 220, 120),
-        Text        = Color3.fromRGB(245, 248, 255),
+        Text        = Color3.fromRGB(240, 245, 255),
         TextDark    = Color3.fromRGB(140, 155, 180),
         Danger      = Color3.fromRGB(230, 50, 60),
         Stroke      = Color3.fromRGB(0, 220, 120),
         Purple      = Color3.fromRGB(140, 50, 255),
         RedBtn      = Color3.fromRGB(200, 40, 50),
-        Gold        = Color3.fromRGB(255, 200, 60),
     },
     Light = {
         Bg          = Color3.fromRGB(245, 245, 248),
@@ -45,7 +43,6 @@ local Themes = {
         Stroke      = Color3.fromRGB(0, 170, 90),
         Purple      = Color3.fromRGB(140, 50, 255),
         RedBtn      = Color3.fromRGB(200, 40, 50),
-        Gold        = Color3.fromRGB(200, 150, 30),
     }
 }
 
@@ -55,103 +52,7 @@ local Theme = Themes.Dark
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "SamMusicV6"
 ScreenGui.ResetOnSpawn = false
-ScreenGui.IgnoreGuiInset = true
 ScreenGui.Parent = CoreGui
-
--- ===================== FULLSCREEN SNOW =====================
-local FullSnowFrame = Instance.new("Frame")
-FullSnowFrame.Name = "FullScreenSnow"
-FullSnowFrame.Size = UDim2.new(1, 0, 1, 0)
-FullSnowFrame.Position = UDim2.new(0, 0, 0, 0)
-FullSnowFrame.BackgroundTransparency = 1
-FullSnowFrame.ZIndex = 1
-FullSnowFrame.Parent = ScreenGui
-
-local snowActive = true
-local snowflakes = {}
-
-local function createSnowflake()
-    if not snowActive or not FullSnowFrame.Parent then return end
-    local flake = Instance.new("TextLabel")
-    local size = math.random(10, 22)
-    flake.Size = UDim2.new(0, size, 0, size)
-    flake.Position = UDim2.new(math.random(), 0, -0.05, 0)
-    flake.BackgroundTransparency = 1
-    flake.Text = ({"❄", "❅", "❆", "✦", "✧"})[math.random(1, 5)]
-    flake.TextColor3 = Color3.fromRGB(200 + math.random(0, 40), 230 + math.random(0, 20), 255)
-    flake.TextTransparency = math.random(15, 50) / 100
-    flake.TextSize = size - 2
-    flake.Font = Enum.Font.GothamBold
-    flake.ZIndex = 1
-    flake.Parent = FullSnowFrame
-    table.insert(snowflakes, flake)
-
-    local duration = math.random(7, 14)
-    local sideMove = (math.random() - 0.5) * 0.25
-    TweenService:Create(flake, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
-        Position = UDim2.new(flake.Position.X.Scale + sideMove, 0, 1.1, 0),
-        TextTransparency = 1,
-        Rotation = math.random(-40, 40)
-    }):Play()
-
-    task.delay(duration + 0.5, function()
-        if flake and flake.Parent then flake:Destroy() end
-    end)
-end
-
-task.spawn(function()
-    while ScreenGui.Parent do
-        if snowActive and Main and Main.Visible then
-            createSnowflake()
-            if math.random() > 0.6 then createSnowflake() end
-        end
-        task.wait(0.18)
-    end
-end)
-
--- ===================== FLYING SANTA SLEIGH =====================
-local function spawnSantaSleigh()
-    if not snowActive or not Main or not Main.Visible then return end
-
-    local sleigh = Instance.new("TextLabel")
-    sleigh.Size = UDim2.new(0, 180, 0, 50)
-    sleigh.Position = UDim2.new(-0.25, 0, 0.02, 0)
-    sleigh.BackgroundTransparency = 1
-    sleigh.Text = "🦌🦌🦌🛷🎅"
-    sleigh.TextSize = 28
-    sleigh.Font = Enum.Font.GothamBold
-    sleigh.TextColor3 = Color3.new(1, 1, 1)
-    sleigh.ZIndex = 10
-    sleigh.Parent = ScreenGui
-
-    local glow = Instance.new("TextLabel")
-    glow.Size = UDim2.new(1, 20, 1, 10)
-    glow.Position = UDim2.new(0, -10, 0, -5)
-    glow.BackgroundTransparency = 1
-    glow.Text = "✨          ✨"
-    glow.TextSize = 16
-    glow.TextColor3 = Color3.fromRGB(255, 220, 100)
-    glow.ZIndex = 9
-    glow.Parent = sleigh
-
-    TweenService:Create(sleigh, TweenInfo.new(9, Enum.EasingStyle.Linear), {
-        Position = UDim2.new(1.25, 0, 0.06, 0)
-    }):Play()
-
-    task.delay(9.5, function()
-        if sleigh and sleigh.Parent then sleigh:Destroy() end
-    end)
-end
-
-task.spawn(function()
-    task.wait(4)
-    while ScreenGui.Parent do
-        if snowActive and Main and Main.Visible then
-            spawnSantaSleigh()
-        end
-        task.wait(math.random(18, 32))
-    end
-end)
 
 -- Auto Chat
 task.spawn(function()
@@ -159,11 +60,11 @@ task.spawn(function()
     pcall(function()
         if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
             local channel = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
-            if channel then channel:SendAsync("🎅 Sam's Music V6.2 Christmas Version Loaded 🎄") end
+            if channel then channel:SendAsync("🎅 Sam's Music V6.1 Christmas Version Loaded (Fixed by XSam-BuilderX) 🎄") end
         else
             local sayEvent = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
             if sayEvent and sayEvent:FindFirstChild("SayMessageRequest") then
-                sayEvent.SayMessageRequest:FireServer("🎅 Sam's Music V6.2 Christmas Version Loaded 🎄", "All")
+                sayEvent.SayMessageRequest:FireServer("🎅 Sam's Music V6.1 Christmas Version Loaded (Fixed by XSam-BuilderX) 🎄", "All")
             end
         end
     end)
@@ -179,18 +80,17 @@ Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 16)
 
 local Stroke = Instance.new("UIStroke")
 Stroke.Color = Theme.Stroke
-Stroke.Thickness = 2.5
-Stroke.Transparency = 0.2
+Stroke.Thickness = 2
+Stroke.Transparency = 0.25
 Stroke.Parent = Main
 
--- Soft outer glow
 local OuterGlow = Instance.new("UIStroke")
 OuterGlow.Color = Color3.fromRGB(0, 255, 140)
-OuterGlow.Thickness = 7
-OuterGlow.Transparency = 0.82
+OuterGlow.Thickness = 6
+OuterGlow.Transparency = 0.85
 OuterGlow.Parent = Main
 
--- Particle / Snow inside GUI
+-- Particle / Snow Background
 local ParticleFrame = Instance.new("Frame")
 ParticleFrame.Size = UDim2.new(1,0,1,0)
 ParticleFrame.BackgroundTransparency = 1
@@ -200,60 +100,47 @@ ParticleFrame.Parent = Main
 Instance.new("UICorner", ParticleFrame).CornerRadius = UDim.new(0,16)
 
 task.spawn(function()
-    while task.wait(0.4) do
+    while task.wait(0.35) do
         if not ParticleFrame.Parent then break end
-        if not Main.Visible then continue end
         local p = Instance.new("TextLabel")
-        p.Size = UDim2.new(0, math.random(9,15), 0, math.random(9,15))
-        p.Position = UDim2.new(math.random(), 0, -0.04, 0)
+        p.Size = UDim2.new(0, math.random(10,16), 0, math.random(10,16))
+        p.Position = UDim2.new(math.random(), 0, -0.05, 0)
         p.BackgroundTransparency = 1
         p.Text = "❄"
         p.TextColor3 = Color3.fromRGB(200, 230, 255)
-        p.TextTransparency = math.random(25,55)/100
-        p.TextSize = math.random(9,14)
+        p.TextTransparency = math.random(20,55)/100
+        p.TextSize = math.random(10,15)
         p.Font = Enum.Font.GothamBold
         p.ZIndex = 0
         p.Parent = ParticleFrame
-        TweenService:Create(p, TweenInfo.new(math.random(5,8), Enum.EasingStyle.Linear), {
-            Position = UDim2.new(p.Position.X.Scale + (math.random(-8,8)/100), 0, 1.08, 0),
+        TweenService:Create(p, TweenInfo.new(math.random(5,9), Enum.EasingStyle.Linear), {
+            Position = UDim2.new(p.Position.X.Scale + (math.random(-8,8)/100), 0, 1.1, 0),
             TextTransparency = 1
         }):Play()
-        task.delay(9, function() if p then p:Destroy() end end)
+        task.delay(10, function() p:Destroy() end)
     end
 end)
 
--- Top snow edge
+-- Top decorations
 local TopSnow = Instance.new("Frame")
-TopSnow.Size = UDim2.new(1, 0, 0, 16)
+TopSnow.Size = UDim2.new(1, 0, 0, 18)
 TopSnow.Position = UDim2.new(0, 0, 0, 0)
-TopSnow.BackgroundColor3 = Color3.fromRGB(235, 245, 255)
-TopSnow.BackgroundTransparency = 0.12
+TopSnow.BackgroundColor3 = Color3.fromRGB(230, 245, 255)
+TopSnow.BackgroundTransparency = 0.15
 TopSnow.BorderSizePixel = 0
 TopSnow.ZIndex = 2
 TopSnow.Parent = Main
 Instance.new("UICorner", TopSnow).CornerRadius = UDim.new(0, 16)
 
 local TopSnow2 = Instance.new("Frame")
-TopSnow2.Size = UDim2.new(1, 0, 0, 9)
-TopSnow2.Position = UDim2.new(0, 0, 0, 9)
+TopSnow2.Size = UDim2.new(1, 0, 0, 10)
+TopSnow2.Position = UDim2.new(0, 0, 0, 10)
 TopSnow2.BackgroundColor3 = Theme.Bg
 TopSnow2.BorderSizePixel = 0
 TopSnow2.ZIndex = 2
 TopSnow2.Parent = Main
 
--- Garland lights on top
-local Garland = Instance.new("TextLabel")
-Garland.Size = UDim2.new(1, -20, 0, 18)
-Garland.Position = UDim2.new(0, 10, 0, 2)
-Garland.BackgroundTransparency = 1
-Garland.Text = "🔴 🟢 🟡 🔴 🟢 🟡 🔴 🟢 🟡 🔴 🟢 🟡 🔴 🟢 🟡"
-Garland.TextSize = 11
-Garland.TextColor3 = Color3.fromRGB(255, 255, 255)
-Garland.Font = Enum.Font.GothamBold
-Garland.ZIndex = 6
-Garland.Parent = Main
-
--- Minimize Button (yellow)
+-- Minimize / Close
 local MinimizeBtn = Instance.new("TextButton")
 MinimizeBtn.Size = UDim2.new(0, 26, 0, 22)
 MinimizeBtn.Position = UDim2.new(1, -62, 0, 8)
@@ -262,11 +149,10 @@ MinimizeBtn.Text = "−"
 MinimizeBtn.TextColor3 = Color3.new(1,1,1)
 MinimizeBtn.Font = Enum.Font.GothamBold
 MinimizeBtn.TextSize = 16
-MinimizeBtn.ZIndex = 8
+MinimizeBtn.ZIndex = 5
 MinimizeBtn.Parent = Main
 Instance.new("UICorner", MinimizeBtn).CornerRadius = UDim.new(0, 6)
 
--- Close Button (red)
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Size = UDim2.new(0, 26, 0, 22)
 CloseBtn.Position = UDim2.new(1, -32, 0, 8)
@@ -275,7 +161,7 @@ CloseBtn.Text = "×"
 CloseBtn.TextColor3 = Color3.new(1,1,1)
 CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.TextSize = 16
-CloseBtn.ZIndex = 8
+CloseBtn.ZIndex = 5
 CloseBtn.Parent = Main
 Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
 
@@ -291,103 +177,68 @@ MinIcon.Visible = false
 MinIcon.Parent = ScreenGui
 Instance.new("UICorner", MinIcon).CornerRadius = UDim.new(1,0)
 
-local function setSnowActive(state)
-    snowActive = state
-    if not state then
-        for _, f in ipairs(snowflakes) do
-            if f and f.Parent then f:Destroy() end
-        end
-        snowflakes = {}
-        FullSnowFrame:ClearAllChildren()
-    end
-end
-
 MinimizeBtn.MouseButton1Click:Connect(function()
     Main.Visible = false
     MinIcon.Visible = true
-    setSnowActive(false)
 end)
 CloseBtn.MouseButton1Click:Connect(function()
     Main.Visible = false
     MinIcon.Visible = true
-    setSnowActive(false)
 end)
 MinIcon.MouseButton1Click:Connect(function()
     Main.Visible = true
     MinIcon.Visible = false
-    setSnowActive(true)
 end)
 
 -- Header
 local Header = Instance.new("Frame")
-Header.Size = UDim2.new(1, 0, 0, 52)
+Header.Size = UDim2.new(1, 0, 0, 48)
 Header.Position = UDim2.new(0, 0, 0, 14)
 Header.BackgroundTransparency = 1
 Header.ZIndex = 3
 Header.Parent = Main
 
--- Santa head (cool with sunglasses)
 local SantaHat = Instance.new("TextLabel")
-SantaHat.Size = UDim2.new(0, 42, 0, 42)
-SantaHat.Position = UDim2.new(0, 8, 0, 0)
+SantaHat.Size = UDim2.new(0, 36, 0, 36)
+SantaHat.Position = UDim2.new(0, 10, 0, 2)
 SantaHat.BackgroundTransparency = 1
 SantaHat.Text = "🎅"
-SantaHat.TextSize = 32
+SantaHat.TextSize = 28
 SantaHat.Font = Enum.Font.GothamBold
-SantaHat.ZIndex = 5
+SantaHat.ZIndex = 4
 SantaHat.Parent = Header
 
--- Title
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(0.65, 0, 0, 26)
-Title.Position = UDim2.new(0, 52, 0, 2)
+Title.Size = UDim2.new(0.7, 0, 0, 26)
+Title.Position = UDim2.new(0, 48, 0, 2)
 Title.BackgroundTransparency = 1
 Title.Text = "Sam's Music"
-Title.TextColor3 = Color3.fromRGB(255, 240, 180)
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.Font = Enum.Font.GothamBlack
-Title.TextSize = 21
+Title.TextSize = 20
 Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.ZIndex = 5
+Title.ZIndex = 4
 Title.Parent = Header
 
--- Gold underline effect
-local TitleGlow = Instance.new("TextLabel")
-TitleGlow.Size = UDim2.new(0.55, 0, 0, 8)
-TitleGlow.Position = UDim2.new(0, 52, 0, 24)
-TitleGlow.BackgroundTransparency = 1
-TitleGlow.Text = "━━━━━━━"
-TitleGlow.TextColor3 = Color3.fromRGB(255, 190, 50)
-TitleGlow.TextSize = 10
-TitleGlow.Font = Enum.Font.GothamBold
-TitleGlow.ZIndex = 4
-TitleGlow.Parent = Header
-
 local VersionLabel = Instance.new("TextLabel")
-VersionLabel.Size = UDim2.new(0.25, 0, 0, 22)
-VersionLabel.Position = UDim2.new(0.68, 0, 0, 3)
+VersionLabel.Size = UDim2.new(0.3, 0, 0, 22)
+VersionLabel.Position = UDim2.new(0.62, 0, 0, 4)
 VersionLabel.BackgroundTransparency = 1
-VersionLabel.Text = "V6.2"
-VersionLabel.TextColor3 = Color3.fromRGB(0, 255, 140)
+VersionLabel.Text = "V6.1"
+VersionLabel.TextColor3 = Color3.fromRGB(0, 255, 130)
 VersionLabel.Font = Enum.Font.GothamBlack
 VersionLabel.TextSize = 18
 VersionLabel.TextXAlignment = Enum.TextXAlignment.Left
-VersionLabel.ZIndex = 5
+VersionLabel.ZIndex = 4
 VersionLabel.Parent = Header
 
--- Christmas Version Badge
 local Badge = Instance.new("Frame")
-Badge.Size = UDim2.new(0, 138, 0, 18)
-Badge.Position = UDim2.new(0, 52, 0, 30)
-Badge.BackgroundColor3 = Color3.fromRGB(190, 35, 45)
-Badge.ZIndex = 5
+Badge.Size = UDim2.new(0, 130, 0, 18)
+Badge.Position = UDim2.new(0, 48, 0, 28)
+Badge.BackgroundColor3 = Color3.fromRGB(200, 40, 50)
+Badge.ZIndex = 4
 Badge.Parent = Header
 Instance.new("UICorner", Badge).CornerRadius = UDim.new(1, 0)
-
-local BadgeStroke = Instance.new("UIStroke")
-BadgeStroke.Color = Color3.fromRGB(255, 100, 100)
-BadgeStroke.Thickness = 1
-BadgeStroke.Transparency = 0.3
-BadgeStroke.Parent = Badge
 
 local BadgeText = Instance.new("TextLabel")
 BadgeText.Size = UDim2.new(1, 0, 1, 0)
@@ -396,19 +247,19 @@ BadgeText.Text = "❄ Christmas Version ❄"
 BadgeText.TextColor3 = Color3.new(1,1,1)
 BadgeText.Font = Enum.Font.GothamBold
 BadgeText.TextSize = 11
-BadgeText.ZIndex = 6
+BadgeText.ZIndex = 5
 BadgeText.Parent = Badge
 
 local ByLabel = Instance.new("TextLabel")
-ByLabel.Size = UDim2.new(0.35, 0, 0, 14)
-ByLabel.Position = UDim2.new(0.58, 0, 0, 32)
+ByLabel.Size = UDim2.new(0.4, 0, 0, 14)
+ByLabel.Position = UDim2.new(0.55, 0, 0, 30)
 ByLabel.BackgroundTransparency = 1
-ByLabel.Text = "👑 by SamBlox"
+ByLabel.Text = "👑 by SamBlox | Fixed by XSam-BuilderX"
 ByLabel.TextColor3 = Color3.fromRGB(255, 215, 80)
 ByLabel.Font = Enum.Font.Gotham
 ByLabel.TextSize = 11
 ByLabel.TextXAlignment = Enum.TextXAlignment.Left
-ByLabel.ZIndex = 5
+ByLabel.ZIndex = 4
 ByLabel.Parent = Header
 
 -- Drag
@@ -449,7 +300,7 @@ end
 -- Tab System
 local TabButtons = Instance.new("Frame")
 TabButtons.Size = UDim2.new(0, 112, 1, -70)
-TabButtons.Position = UDim2.new(0, 10, 0, 70)
+TabButtons.Position = UDim2.new(0, 10, 0, 68)
 TabButtons.BackgroundTransparency = 1
 TabButtons.ZIndex = 3
 TabButtons.Parent = Main
@@ -461,7 +312,7 @@ TabLayout.Parent = TabButtons
 
 local ContentArea = Instance.new("Frame")
 ContentArea.Size = UDim2.new(1, -136, 1, -90)
-ContentArea.Position = UDim2.new(0, 128, 0, 70)
+ContentArea.Position = UDim2.new(0, 128, 0, 68)
 ContentArea.BackgroundColor3 = Theme.Content
 ContentArea.ZIndex = 2
 ContentArea.Parent = Main
@@ -469,8 +320,8 @@ Instance.new("UICorner", ContentArea).CornerRadius = UDim.new(0, 12)
 
 local ContentStroke = Instance.new("UIStroke")
 ContentStroke.Color = Color3.fromRGB(0, 180, 100)
-ContentStroke.Thickness = 1.2
-ContentStroke.Transparency = 0.55
+ContentStroke.Thickness = 1
+ContentStroke.Transparency = 0.6
 ContentStroke.Parent = ContentArea
 
 local activePage = nil
@@ -480,7 +331,7 @@ local function createTab(name, icon, isFirst)
     local Btn = Instance.new("TextButton")
     Btn.Size = UDim2.new(1, 0, 0, 32)
     Btn.BackgroundColor3 = isFirst and Color3.fromRGB(0, 180, 90) or Theme.Button
-    Btn.BackgroundTransparency = isFirst and 0 or 0.12
+    Btn.BackgroundTransparency = isFirst and 0 or 0.15
     Btn.Text = icon .. "  " .. name
     Btn.TextColor3 = isFirst and Color3.new(1,1,1) or Theme.TextDark
     Btn.Font = Enum.Font.GothamBold
@@ -488,8 +339,7 @@ local function createTab(name, icon, isFirst)
     Btn.ZIndex = 4
     Btn.Parent = TabButtons
     Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 8)
-
-    -- Snow accent on tab
+    
     local snow = Instance.new("TextLabel")
     snow.Size = UDim2.new(0, 14, 0, 14)
     snow.Position = UDim2.new(1, -18, 0.5, -7)
@@ -499,16 +349,7 @@ local function createTab(name, icon, isFirst)
     snow.TextColor3 = Color3.fromRGB(180, 220, 255)
     snow.ZIndex = 5
     snow.Parent = Btn
-
-    -- Green glow for active
-    if isFirst then
-        local glow = Instance.new("UIStroke")
-        glow.Color = Color3.fromRGB(0, 255, 140)
-        glow.Thickness = 1.5
-        glow.Transparency = 0.3
-        glow.Parent = Btn
-    end
-
+    
     clickAnim(Btn)
     TabBtnRefs[name] = Btn
 
@@ -531,11 +372,9 @@ local function createTab(name, icon, isFirst)
             if b:IsA("TextButton") then
                 TweenService:Create(b, TweenInfo.new(0.18), {
                     BackgroundColor3 = Theme.Button,
-                    BackgroundTransparency = 0.12,
+                    BackgroundTransparency = 0.15,
                     TextColor3 = Theme.TextDark
                 }):Play()
-                local s = b:FindFirstChildOfClass("UIStroke")
-                if s then s:Destroy() end
             end
         end
         TweenService:Create(Btn, TweenInfo.new(0.18), {
@@ -543,11 +382,6 @@ local function createTab(name, icon, isFirst)
             BackgroundTransparency = 0,
             TextColor3 = Color3.new(1,1,1)
         }):Play()
-        local newGlow = Instance.new("UIStroke")
-        newGlow.Color = Color3.fromRGB(0, 255, 140)
-        newGlow.Thickness = 1.5
-        newGlow.Transparency = 0.3
-        newGlow.Parent = Btn
         Page.Visible = true
         activePage = Page
     end)
@@ -562,51 +396,31 @@ local SavedPage   = createTab("SAVED", "📁", false)
 local UpdatePage  = createTab("UPDATE", "🔄", false)
 local CreditsPage = createTab("CREDITS", "⭐", false)
 
--- Merry Christmas Banner (bottom)
+-- Merry Christmas Banner
 local Banner = Instance.new("Frame")
-Banner.Size = UDim2.new(1, -20, 0, 34)
-Banner.Position = UDim2.new(0, 10, 1, -44)
-Banner.BackgroundColor3 = Color3.fromRGB(150, 25, 35)
+Banner.Size = UDim2.new(1, -20, 0, 32)
+Banner.Position = UDim2.new(0, 10, 1, -42)
+Banner.BackgroundColor3 = Color3.fromRGB(160, 30, 40)
 Banner.ZIndex = 4
 Banner.Parent = Main
 Instance.new("UICorner", Banner).CornerRadius = UDim.new(0, 10)
 
 local BannerStroke = Instance.new("UIStroke")
-BannerStroke.Color = Color3.fromRGB(255, 90, 90)
-BannerStroke.Thickness = 1.8
-BannerStroke.Transparency = 0.25
+BannerStroke.Color = Color3.fromRGB(255, 80, 80)
+BannerStroke.Thickness = 1.5
+BannerStroke.Transparency = 0.3
 BannerStroke.Parent = Banner
 
 local BannerText = Instance.new("TextLabel")
 BannerText.Size = UDim2.new(1, 0, 1, 0)
 BannerText.BackgroundTransparency = 1
-BannerText.Text = "🎁  Merry Christmas! Enjoy the Music!  🎄"
-BannerText.TextColor3 = Color3.fromRGB(255, 230, 170)
+BannerText.Text = "🎁  Merry Christmas!  Enjoy the Music!  🎄"
+BannerText.TextColor3 = Color3.fromRGB(255, 230, 180)
 BannerText.Font = Enum.Font.GothamBold
 BannerText.TextSize = 13
 BannerText.ZIndex = 5
 BannerText.Parent = Banner
 
--- Small decorative elements on sides of banner
-local leftDeco = Instance.new("TextLabel")
-leftDeco.Size = UDim2.new(0, 30, 0, 30)
-leftDeco.Position = UDim2.new(0, 4, 0.5, -15)
-leftDeco.BackgroundTransparency = 1
-leftDeco.Text = "🎄"
-leftDeco.TextSize = 18
-leftDeco.ZIndex = 6
-leftDeco.Parent = Banner
-
-local rightDeco = Instance.new("TextLabel")
-rightDeco.Size = UDim2.new(0, 30, 0, 30)
-rightDeco.Position = UDim2.new(1, -34, 0.5, -15)
-rightDeco.BackgroundTransparency = 1
-rightDeco.Text = "🎁"
-rightDeco.TextSize = 18
-rightDeco.ZIndex = 6
-rightDeco.Parent = Banner
-
--- ===================== THEME APPLY =====================
 local function ApplyTheme()
     Theme = Themes[CurrentTheme]
     Main.BackgroundColor3 = Theme.Bg
@@ -615,10 +429,29 @@ local function ApplyTheme()
     MinIcon.BackgroundColor3 = Theme.Accent
 end
 
--- ==================== BACKEND (UNVERÄNDERT) ====================
-local RE = ReplicatedStorage:FindFirstChild("RE") or ReplicatedStorage:WaitForChild("RE", 5)
-local VehicleRemote = RE and RE:FindFirstChild("1NoMoto1rVehicle1s")
-local ClearRemote = RE and RE:FindFirstChild("1Clea1rTool1s")
+-- ==================== BACKEND FIXED BY XSam-BuilderX ====================
+local RE = ReplicatedStorage:FindFirstChild("RE") or ReplicatedStorage:WaitForChild("RE", 8)
+
+local function findRemote(partialName)
+    if not RE then return nil end
+    for _, v in pairs(RE:GetChildren()) do
+        if v:IsA("RemoteEvent") and string.find(string.lower(v.Name), string.lower(partialName)) then
+            return v
+        end
+    end
+    for _, v in pairs(RE:GetChildren()) do
+        if v:IsA("RemoteEvent") then
+            local clean = string.gsub(v.Name, "1", "")
+            if string.find(string.lower(clean), string.lower(partialName)) then
+                return v
+            end
+        end
+    end
+    return nil
+end
+
+local VehicleRemote = findRemote("NoMoto") or findRemote("Vehicle") or RE:FindFirstChild("1NoMoto1rVehicle1s")
+local ClearRemote  = findRemote("Clea") or findRemote("Clear") or RE:FindFirstChild("1Clea1rTool1s")
 
 local RGBEnabled = false
 local SelectedVehicle = "SegwaySmall"
@@ -646,43 +479,72 @@ end
 LoadSavedPlaylist()
 
 local function SmartPlayMusic(id, vehicleType, useRGB)
-    if not VehicleRemote then return end
+    if not VehicleRemote then 
+        warn("[XSam-BuilderX] VehicleRemote nicht gefunden!")
+        return 
+    end
+    
     task.spawn(function()
         RGBEnabled = false
-        VehicleRemote:FireServer("Delete NoMotorVehicle")
-        task.wait(0.2)
-        if ClearRemote then ClearRemote:FireServer("ClearAllTools") end
-        task.wait(0.2)
-        VehicleRemote:FireServer(vehicleType)
-        task.wait(1.0)
+        
+        pcall(function()
+            VehicleRemote:FireServer("Delete NoMotorVehicle")
+        end)
+        task.wait(0.25)
+        
+        if ClearRemote then
+            pcall(function() ClearRemote:FireServer("ClearAllTools") end)
+        end
+        task.wait(0.25)
+        
+        pcall(function()
+            VehicleRemote:FireServer(vehicleType)
+        end)
+        task.wait(1.15)
+        
         if useRGB then
             RGBEnabled = true
             task.spawn(function()
-                while RGBEnabled and task.wait(0.1) do
+                while RGBEnabled and task.wait(0.12) do
                     local c = Color3.fromHSV(tick() % 5 / 5, 1, 1)
-                    local car = RE:FindFirstChild("1Player1sCa1r")
-                    if car then car:FireServer("NoMotorColor", c) end
+                    local car = RE:FindFirstChild("1Player1sCa1r") or findRemote("Player")
+                    if car then 
+                        pcall(function() car:FireServer("NoMotorColor", c) end)
+                    end
                 end
             end)
         end
-        VehicleRemote:FireServer("PickingScooterMusicText", tostring(id))
-        task.wait(0.1)
-        VehicleRemote:FireServer("PickingScooterMusicText", tonumber(id))
+        
+        local musicId = tostring(id)
+        pcall(function() VehicleRemote:FireServer("PickingScooterMusicText", musicId) end)
+        task.wait(0.08)
+        pcall(function() VehicleRemote:FireServer("PickingScooterMusicText", tonumber(id) or musicId) end)
+        task.wait(0.08)
+        pcall(function() VehicleRemote:FireServer("PickingMusicText", musicId) end)
+        pcall(function() VehicleRemote:FireServer("SetMusic", musicId) end)
+        pcall(function() VehicleRemote:FireServer("PickingScooterMusicText", musicId) end)
     end)
 end
 
 local function StopMusic()
     RGBEnabled = false
-    if VehicleRemote then VehicleRemote:FireServer("Delete NoMotorVehicle") end
-    if ClearRemote then task.spawn(function() task.wait(0.1) ClearRemote:FireServer("ClearAllTools") end) end
+    if VehicleRemote then 
+        pcall(function() VehicleRemote:FireServer("Delete NoMotorVehicle") end)
+    end
+    if ClearRemote then 
+        task.spawn(function() 
+            task.wait(0.1) 
+            pcall(function() ClearRemote:FireServer("ClearAllTools") end) 
+        end) 
+    end
 end
 
--- Vehicle Tab (Layout & Größen exakt gleich)
+-- Vehicle Tab
 local function buildVehicleUI(page)
     local IDBox = Instance.new("TextBox")
     IDBox.Size = UDim2.new(1, 0, 0, 30)
     IDBox.Position = UDim2.new(0, 0, 0, 6)
-    IDBox.BackgroundColor3 = Color3.fromRGB(20, 26, 38)
+    IDBox.BackgroundColor3 = Color3.fromRGB(22, 28, 40)
     IDBox.PlaceholderText = "🎵  Enter Audio ID..."
     IDBox.Text = ""
     IDBox.TextColor3 = Theme.Text
@@ -693,9 +555,9 @@ local function buildVehicleUI(page)
     IDBox.Parent = page
     Instance.new("UICorner", IDBox).CornerRadius = UDim.new(0, 8)
     local idStroke = Instance.new("UIStroke")
-    idStroke.Color = Color3.fromRGB(0, 170, 100)
-    idStroke.Thickness = 1.2
-    idStroke.Transparency = 0.4
+    idStroke.Color = Color3.fromRGB(0, 160, 90)
+    idStroke.Thickness = 1
+    idStroke.Transparency = 0.5
     idStroke.Parent = IDBox
 
     local lbl = Instance.new("TextLabel")
@@ -839,6 +701,7 @@ local HitsSongs = {
     {"III Christmas", "107680643599564"},
     {"Christmas Beat III", "1838667168"},
     {"Christmas Bells III", "1841342574"},
+    {"bees", "133260572775867"},
 }
 
 -- ===================== SOUNDS =====================
@@ -873,22 +736,16 @@ local function buildMusicTab(page, songList)
     for _, song in ipairs(songList) do
         local entry = Instance.new("Frame")
         entry.Size = UDim2.new(1, -4, 0, 32)
-        entry.BackgroundColor3 = Color3.fromRGB(22, 28, 40)
+        entry.BackgroundColor3 = Color3.fromRGB(24, 30, 42)
         entry.ZIndex = 4
         entry.Parent = scroll
         Instance.new("UICorner", entry).CornerRadius = UDim.new(0, 8)
-
-        local entryStroke = Instance.new("UIStroke")
-        entryStroke.Color = Color3.fromRGB(0, 140, 90)
-        entryStroke.Thickness = 1
-        entryStroke.Transparency = 0.7
-        entryStroke.Parent = entry
 
         local namelbl = Instance.new("TextLabel")
         namelbl.Size = UDim2.new(0.58, 0, 1, 0)
         namelbl.Position = UDim2.new(0, 10, 0, 0)
         namelbl.BackgroundTransparency = 1
-        namelbl.Text = "❄  " .. song[1]
+        namelbl.Text = song[1]
         namelbl.TextColor3 = Theme.Text
         namelbl.Font = Enum.Font.Gotham
         namelbl.TextSize = 12
@@ -982,7 +839,7 @@ function buildSavedUI(page)
     for i, song in ipairs(SavedPlaylist) do
         local entry = Instance.new("Frame")
         entry.Size = UDim2.new(1, -4, 0, 32)
-        entry.BackgroundColor3 = Color3.fromRGB(22, 28, 40)
+        entry.BackgroundColor3 = Color3.fromRGB(24, 30, 42)
         entry.ZIndex = 4
         entry.Parent = scroll
         Instance.new("UICorner", entry).CornerRadius = UDim.new(0, 8)
@@ -991,7 +848,7 @@ function buildSavedUI(page)
         namelbl.Size = UDim2.new(0.5, 0, 1, 0)
         namelbl.Position = UDim2.new(0, 10, 0, 0)
         namelbl.BackgroundTransparency = 1
-        namelbl.Text = "❄  " .. song.name
+        namelbl.Text = song.name
         namelbl.TextColor3 = Theme.Text
         namelbl.Font = Enum.Font.Gotham
         namelbl.TextSize = 12
@@ -1049,7 +906,7 @@ local function buildUpdateUI(page)
     title.Size = UDim2.new(1, 0, 0, 28)
     title.Position = UDim2.new(0, 6, 0, 6)
     title.BackgroundTransparency = 1
-    title.Text = "🎄  V6.2 Christmas Update"
+    title.Text = "🎄  V6.1 Christmas Update + Fix"
     title.TextColor3 = Theme.Accent
     title.Font = Enum.Font.GothamBlack
     title.TextSize = 15
@@ -1057,10 +914,10 @@ local function buildUpdateUI(page)
     title.Parent = page
 
     local text = Instance.new("TextLabel")
-    text.Size = UDim2.new(1, -12, 0, 120)
+    text.Size = UDim2.new(1, -12, 0, 110)
     text.Position = UDim2.new(0, 6, 0, 40)
     text.BackgroundTransparency = 1
-    text.Text = "• Full Christmas Redesign\n• Fullscreen falling snowflakes\n• Flying Santa + Reindeer Sleigh\n• Garland lights & decorations\n• Enhanced glows & snow edges\n• Merry Christmas Banner"
+    text.Text = "• Christmas Version Design\n• Schnee-Partikel & Deko\n• Merry Christmas Banner\n• Neue Farben & Glow\n• SOUNDS Tab + Dark/Light Mode\n• FIXED by XSam-BuilderX (Remote + Music Calls)"
     text.TextColor3 = Theme.Text
     text.Font = Enum.Font.Gotham
     text.TextSize = 13
@@ -1072,7 +929,7 @@ local function buildUpdateUI(page)
 
     local themeBtn = Instance.new("TextButton")
     themeBtn.Size = UDim2.new(1, -12, 0, 36)
-    themeBtn.Position = UDim2.new(0, 6, 0, 170)
+    themeBtn.Position = UDim2.new(0, 6, 0, 160)
     themeBtn.BackgroundColor3 = Theme.Button
     themeBtn.Text = CurrentTheme == "Dark" and "🌙  Dark Mode  →  Light" or "☀️  Light Mode  →  Dark"
     themeBtn.TextColor3 = Theme.Text
@@ -1136,15 +993,27 @@ local function buildCreditsUI(page)
     l3.Size = UDim2.new(1, -16, 0, 24)
     l3.Position = UDim2.new(0, 8, 0, 110)
     l3.BackgroundTransparency = 1
-    l3.Text = "❄  Merry Christmas everyone!"
-    l3.TextColor3 = Color3.fromRGB(255, 180, 100)
+    l3.Text = "❄  Fixed & Updated by XSam-BuilderX"
+    l3.TextColor3 = Color3.fromRGB(0, 255, 130)
     l3.Font = Enum.Font.GothamBold
     l3.TextSize = 13
     l3.TextXAlignment = Enum.TextXAlignment.Left
     l3.ZIndex = 4
     l3.Parent = page
+
+    local l4 = Instance.new("TextLabel")
+    l4.Size = UDim2.new(1, -16, 0, 24)
+    l4.Position = UDim2.new(0, 8, 0, 140)
+    l4.BackgroundTransparency = 1
+    l4.Text = "❄  Merry Christmas everyone!"
+    l4.TextColor3 = Color3.fromRGB(255, 180, 100)
+    l4.Font = Enum.Font.GothamBold
+    l4.TextSize = 13
+    l4.TextXAlignment = Enum.TextXAlignment.Left
+    l4.ZIndex = 4
+    l4.Parent = page
 end
 
 buildCreditsUI(CreditsPage)
 
-print("✅ Sam's Music V6.2 Christmas Version loaded")
+print("✅ Sam's Music V6.1 Christmas Version loaded (Fixed by XSam-BuilderX)")
